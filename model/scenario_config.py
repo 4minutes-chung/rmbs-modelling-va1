@@ -96,7 +96,6 @@ def _validate_scenarios(
 def load_scenario_bundle(scenario_config_path: str | Path | None) -> dict[str, Any]:
     if not scenario_config_path:
         return {
-            "meta": {"source": "defaults"},
             "v1_scenarios": [dict(item) for item in DEFAULT_V1_SCENARIOS],
             "v2_scenarios": [dict(item) for item in DEFAULT_V2_SCENARIOS],
         }
@@ -129,8 +128,5 @@ def load_scenario_bundle(scenario_config_path: str | Path | None) -> dict[str, A
         ],
         label="v2",
     )
-    meta = raw.get("meta", {})
-    if not isinstance(meta, dict):
-        meta = {}
 
-    return {"meta": meta, "v1_scenarios": v1, "v2_scenarios": v2}
+    return {"v1_scenarios": v1, "v2_scenarios": v2}
