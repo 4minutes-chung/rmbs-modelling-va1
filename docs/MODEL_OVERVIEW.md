@@ -127,7 +127,9 @@ Plain version:
 
 > This is an RMBS cash-flow model with tranche waterfalls, stress scenarios,
 > validation checks, public-data scenario calibration, and Excel/Python
-> reconciliation.
+> reconciliation for the v1 deterministic engine (v2's delinquency and
+> trigger logic is internally self-consistency-checked on each side, not
+> cross-reconciled against Excel).
 
 Do not describe it as a production credit engine, rating model, or investment
 model.

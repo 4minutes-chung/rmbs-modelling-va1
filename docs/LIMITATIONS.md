@@ -21,7 +21,7 @@ not a model for rating, investment, or regulatory use.
 | Deal structure | Simplified tranche waterfall | Deal-document covenant parsing and transaction-specific waterfalls |
 | Calibration | Rule-based public-data stress calibration | Back-tested transition/default/prepayment models |
 | Validation | Accounting identity checks and scenario monotonicity | Formal independent model validation and challenger models |
-| Reconciliation | Excel/Python compare available when exports are produced | Automated CI gate with complete reconciliation artifacts |
+| Reconciliation | Excel/Python compare covers the v1 deterministic engine only (`CompareExport` sheet sources from `LoanPool`/`Waterfall`) | v2 (delinquency migration + OC/DQ trigger, `PoolStates_V2`/`Waterfall_V2`) is checked for internal self-consistency on each side (`Checks_V2` in Excel, diff-tracking in `delinquency_trigger_model.py`) but is never cross-checked dollar-for-dollar between the two engines; also no automated CI gate |
 | Runtime | Local Python scripts and macOS Excel automation option | Locked environment, reproducible container, CI/CD pipeline |
 | Governance | Local scorecard and documentation | Versioned model inventory, approvals, audit archive, signoff workflow |
 | Reporting | Local reports and CSV outputs | Standardized model risk and regulatory reporting packs |

@@ -213,7 +213,7 @@ def build_workbook(output_path: Path, scenario_bundle: dict | None = None) -> No
             column=3,
             value=f"=IF(A{r}<=Inputs!B6,IF(B{r}>0,-PMT(Inputs!B5/12,Inputs!B6-A{r}+1,B{r}),0),0)",
         )
-        ws_pool.cell(row=r, column=4, value=f"=B{r}*Inputs!B5/12")
+        ws_pool.cell(row=r, column=4, value=f"=IF(AND(A{r}<=Inputs!B6,B{r}>0),B{r}*Inputs!B5/12,0)")
         ws_pool.cell(row=r, column=5, value=f"=MAX(C{r}-D{r},0)")
         ws_pool.cell(row=r, column=6, value=f"=MAX((B{r}-E{r})*Inputs!B16,0)")
         ws_pool.cell(row=r, column=7, value=f"=MAX((B{r}-E{r}-F{r})*Inputs!B17,0)")
