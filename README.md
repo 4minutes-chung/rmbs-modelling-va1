@@ -2,8 +2,8 @@
 
 A residential mortgage-backed securities (RMBS) cash-flow model: pool cash
 flows, a tranche waterfall, stress scenarios, and an independent Python
-reconciliation of the Excel workbook. Intentionally simplified — not a
-rating-agency model or a production credit engine.
+reconciliation of the Excel workbook. A one-cohort prototype for showing how
+the mechanics work.
 
 ## What It Does
 
@@ -16,12 +16,11 @@ rating-agency model or a production credit engine.
 - Reconciles the Excel workbook against the Python models and produces a
   scored validation run.
 
-See [docs/MODEL_OVERVIEW.md](docs/MODEL_OVERVIEW.md) for the deal-structure
-diagram, component map, and full run commands.
+See [docs/WRITE_UP.tex](docs/WRITE_UP.tex) for the deal-structure diagram,
+assumptions, calibration methodology, and limitations.
 
 ## Status
 
-- Unit tests: 3/3 passing.
 - Excel/Python reconciliation: the v1 deterministic engine is verified two
   independent ways (Excel formulas vs. a separately-written Python engine),
   agreeing to within 1e-6 across Base/Mild/Severe (measured max diff
@@ -29,9 +28,9 @@ diagram, component map, and full run commands.
   not a logic error). v2 (delinquency + trigger) is internally self-consistent
   on each side but not cross-checked against Excel — see Scope below.
 - Stress scenarios are calibrated from FRED/FHFA data as of 2026-07-20 (see
-  [docs/DATA_CALIBRATION.md](docs/DATA_CALIBRATION.md)) — the macro stress
-  levels are real, the sensitivity of CPR/CDR/severity to that stress is
-  still a hand-set assumption.
+  [docs/WRITE_UP.tex](docs/WRITE_UP.tex)) — the macro stress levels are
+  real, the sensitivity of CPR/CDR/severity to that stress is still a
+  hand-set assumption.
 - A sample generated workbook is checked in at
   [outputs/rmbs_model_20260720.xlsx](outputs/rmbs_model_20260720.xlsx) so the
   output can be inspected without running anything.
@@ -41,20 +40,21 @@ diagram, component map, and full run commands.
 - `model/` — workbook builder, v1/v2 validators, Excel/Python reconciliation,
   one-command runner.
 - `data_calibration/` — public-data (FRED/FHFA) pull and scenario calibration.
-- `docs/` — model overview, assumptions, limitations.
+- `docs/` — write-up (`WRITE_UP.tex`) plus per-topic docs: model overview,
+  assumptions, calibration, limitations.
 - `outputs/` — sample workbook.
-- `tests/` — invariant tests.
 
 Generated run folders (`.sandbox_runs/`, `data_calibration/runs/`) are local
 evidence and are gitignored.
 
 ## Scope
 
-- **Proven:** v1's cash-flow and waterfall math, checked two independent
-  ways (Excel vs. a separately-written Python engine), to within 1e-6.
-- **Not proven the same way:** v2's delinquency and trigger logic — internally
-  consistent on each side, not cross-checked against Excel.
-- **Not attempted:** loan-level data, legal/trust structure, regulatory
-  capital, anything beyond one representative cohort.
+- v1's cash-flow and waterfall math is built twice — Excel and a
+  separately-written Python engine — and the two agree to within 1e-6.
+- v2's delinquency and trigger logic exists only in Python; it passes its
+  own accounting checks but has no independent second build to compare
+  against.
+- Scope is one representative cohort: no loan-level data, legal/trust
+  structure, or regulatory capital.
 
-Full list in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+Full list in [docs/WRITE_UP.tex](docs/WRITE_UP.tex).

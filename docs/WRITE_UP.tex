@@ -1,0 +1,204 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\tikzset{
+  principal/.style={-{Latex[length=2mm]}, thick},
+  interest/.style={-{Latex[length=2mm]}, dashed},
+  loss/.style={-{Latex[length=2mm]}, dotted, thick}
+}
+
+\title{RMBS Write-Up}
+\author{Steven Chung}
+\date{20 July 2026}
+
+\begin{document}
+
+\maketitle
+
+\noindent Deal mechanics, assumptions, calibration methodology, and current
+limitations for the RMBS cash-flow prototype. Background, scope, and run
+commands are in \texttt{README.md}.
+
+\section{Deal Structure}
+
+Each month, pool cash flow splits into interest, principal, and loss, and
+each stream flows through the tranches in a different order: interest and
+principal protect Class A first, loss hits Equity first.
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners, align=center, minimum height=0.8cm, font=\small}
+]
+\node[box, minimum width=4.2cm] (pool) {Mortgage Pool\\1{,}000 loans, \$300M};
+\node[box, below=1.3cm of pool, xshift=-3.6cm, minimum width=2.6cm] (int) {Interest\\Available};
+\node[box, below=1.3cm of pool, minimum width=2.6cm] (prin) {Principal\\Available};
+\node[box, below=1.3cm of pool, xshift=3.6cm, minimum width=2.6cm] (loss) {Realized\\Loss};
+
+\node[box, below=2.4cm of prin, xshift=-3.2cm, minimum width=2.3cm] (a) {Class A\\80\% senior};
+\node[box, below=2.4cm of prin, minimum width=2.3cm] (b) {Class B\\15\% mezz};
+\node[box, below=2.4cm of prin, xshift=3.2cm, minimum width=2.3cm] (eq) {Equity\\5\% first-loss};
+
+\draw[principal] (pool) -- (int);
+\draw[principal] (pool) -- (prin);
+\draw[principal] (pool) -- (loss);
+
+\draw[interest] (int) to[bend right=8] (a);
+\draw[interest] (int) to[bend right=20] (b);
+\draw[interest] (int) to[bend right=32] (eq);
+
+\draw[principal] (prin) -- (a);
+\draw[principal] (a) -- (b);
+\draw[principal] (b) -- (eq);
+
+\draw[loss] (loss) to[bend left=8] (eq);
+\draw[loss] (eq) to[bend left=35] (b);
+\draw[loss] (b) to[bend left=35] (a);
+\end{tikzpicture}
+
+\small
+\tikz{\draw[principal] (0,0) -- (0.6,0);} principal (sequential A $\to$ B $\to$ Equity) \quad
+\tikz{\draw[interest] (0,0) -- (0.6,0);} interest priority (A $\to$ B $\to$ Equity residual) \quad
+\tikz{\draw[loss] (0,0) -- (0.6,0);} loss allocation (Equity $\to$ B $\to$ A)
+\end{center}
+
+v2 adds a delinquency layer in front of this: loans roll Current
+$\to$ DQ30 $\to$ DQ60 $\to$ Default, with cure paths back, and an OC/DQ
+trigger can switch the principal waterfall from pro-rata to fully sequential
+once losses or delinquency cross a threshold
+(\texttt{model/delinquency\_trigger\_model.py}).
+
+\section{Pool and Capital Structure}
+
+\begin{center}
+\small
+\begin{tabular}{lr}
+\toprule
+Assumption & Value \\
+\midrule
+Number of loans & 1{,}000 \\
+Original balance per loan & \$300{,}000 \\
+Initial pool balance & \$300{,}000{,}000 \\
+Weighted average coupon (WAC) & 5.75\% \\
+Remaining term & 300 months \\
+Servicing + admin fee & 0.50\% annual \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{lrl}
+\toprule
+Tranche & Share & Type \\
+\midrule
+Class A & 80.0\% & Senior \\
+Class B & 15.0\% & Mezzanine \\
+Equity & 5.0\% & First-loss \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Sequential principal: A $\to$ B $\to$ Equity. Interest priority: A $\to$ B
+(Equity gets residual). Loss allocation: Equity $\to$ B $\to$ A by remaining
+balance.
+
+\section{Performance Assumptions}
+
+Base is a fixed anchor, not calibrated. Mild and Severe come from
+\texttt{param = clamp(base\_param + sum(beta\_i * feature\_i), lower, upper)},
+where the macro features are each scenario's deviation from Base
+(\texttt{mortgage\_rate\_pp}, \texttt{unemployment\_rate\_pp},
+\texttt{hpi\_yoy\_pp}). Calibrated as of 20 July 2026.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrl}
+\toprule
+Assumption & Base & Mild Stress & Severe Stress & Notes \\
+\midrule
+CPR (annual) & 8.0\% & 6.74\% & 5.12\% & Converted to SMM monthly \\
+CDR (annual) & 1.5\% & 2.38\% & 3.43\% & Converted to MDR monthly \\
+Severity & 25.0\% & 26.34\% & 27.98\% & Loss on defaulted balance \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Conversions: $\text{SMM} = 1-(1-\text{CPR})^{1/12}$,\quad
+$\text{MDR} = 1-(1-\text{CDR})^{1/12}$.
+
+\section{Calibration Methodology}
+
+Three public series feed the calibration: FRED 30-year mortgage rate
+(\texttt{MORTGAGE30US}), FRED unemployment (\texttt{UNRATE}), and the FHFA
+US purchase-only monthly HPI. Pipeline
+(\texttt{data\_calibration/scripts/01--04}):
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.15cm,
+  pstep/.style={font=\scriptsize}
+]
+\node[pstep] (n1) {Pull FRED};
+\node[pstep, right=of n1] (n2) {Pull FHFA};
+\node[pstep, right=of n2] (n3) {Build monthly panel};
+\node[pstep, right=of n3] (n4) {Calibrate scenarios};
+\foreach \a/\b in {n1/n2, n2/n3, n3/n4}
+  \draw[-{Latex[length=1.8mm]}] (\a) -- (\b);
+\end{tikzpicture}
+\end{center}
+
+\textbf{What is calibrated to real data:} the macro stress levels. Each
+scenario is anchored to a percentile of trailing macro history (e.g.\ Severe
+= 90th percentile unemployment over the trailing window).
+
+\textbf{What is assumed, not fit:} \texttt{base\_param} and the
+sensitivity betas translating macro stress into CPR/CDR/severity are
+hand-set, direction-correct judgment calls, not regression coefficients from
+real loan performance data. A monotonic-ordering backstop (Severe cannot come
+out better than Mild) is enforced independent of whether the betas are
+``right.''
+
+\section{Validation Approach}
+
+\begin{center}
+\small
+\begin{tabular}{p{2.6cm}p{4.9cm}p{6.4cm}}
+\toprule
+Area & File (under \texttt{model/}) & Purpose \\
+\midrule
+Workbook generation & \texttt{build\_workbook.py} & Builds the Excel model: inputs, pool cash flows, waterfall, checks, compare export. \\
+v1 validation & \texttt{validate\_cashflows.py} & Reproduces deterministic pool/waterfall logic outside Excel. \\
+v2 validation & \texttt{delinquency\_trigger\_model.py} & Adds delinquency states and trigger behavior. \\
+Reconciliation & \texttt{compare\_excel\_python.py} & Compares Excel-exported monthly rows against Python outputs. \\
+One-command run & \texttt{run\_validation.py} & Builds, validates, reconciles, writes a PASS/FAIL/NOT\_RUN checklist. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+v1's cash-flow and waterfall math is built twice --- once in Excel, once in
+a separately-written Python engine --- and the two agree to within
+$10^{-6}$. v2's delinquency and trigger logic exists only in Python: it
+passes its own accounting checks (cash conservation, no negative balances)
+but has no independent second build to compare against.
+
+\section{Limitations}
+
+\begin{center}
+\small
+\begin{tabular}{p{2.4cm}p{5.3cm}p{5.9cm}}
+\toprule
+Area & Current State & Gap \\
+\midrule
+Collateral data & Representative pool, public macro/HPI calibration & Loan-level performance data, servicer tapes \\
+Deal structure & Simplified tranche waterfall & Deal-document covenant parsing, transaction-specific waterfalls \\
+Calibration & Rule-based public-data stress calibration & Back-tested transition/default/prepayment models \\
+Validation & Accounting identities, scenario monotonicity & Formal independent model validation, challenger models \\
+Reconciliation & v1 Excel/Python compare only & v2 never cross-checked dollar-for-dollar between engines; no CI gate \\
+Governance & Local validation checklist and docs & Versioned model inventory, approvals, audit archive \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
