@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import csv
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
 try:
@@ -268,88 +267,8 @@ def scenario_monotonicity(results: list[dict]) -> bool:
     )
 
 
-def write_markdown_report(
-    params: ModelParams,
-    results: list[dict],
-    report_path: Path,
-    tolerance: float,
-) -> None:
-    mono_ok = scenario_monotonicity(results)
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    lines: list[str] = []
-    lines.append("# RMBS Validation Report")
-    lines.append("")
-    lines.append(f"Generated: {now}")
-    lines.append("")
-    lines.append("## Run Configuration")
-    lines.append("")
-    lines.append(f"- Initial pool balance: {params.initial_pool_balance:,.2f}")
-    lines.append(f"- WAC annual: {params.wac_annual:.4%}")
-    lines.append(f"- Term months: {params.term_months}")
-    lines.append(f"- Validation tolerance: {tolerance}")
-    lines.append("")
-    lines.append("## Scenario Summary")
-    lines.append("")
-    lines.append("| Scenario | Cum Loss | Final A | Final B | Final Equity | A Payoff Month | WAL A (yrs) | WAL B (yrs) |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|")
-    for result in results:
-        m = result["metrics"]
-        payoff = m["first_a_zero_month"] if m["first_a_zero_month"] != -1 else "Not Paid"
-        lines.append(
-            f"| {result['scenario']} | {m['cum_loss']:,.2f} | {m['final_a_balance']:,.2f} | "
-            f"{m['final_b_balance']:,.2f} | {m['final_e_balance']:,.2f} | {payoff} | "
-            f"{m['wal_a_years']:.2f} | {m['wal_b_years']:.2f} |"
-        )
-
-    lines.append("")
-    lines.append("## Integrity Checks")
-    lines.append("")
-    lines.append("| Check | Status | Detail |")
-    lines.append("|---|---|---|")
-    for result in results:
-        m = result["metrics"]
-        p_ok = m["principal_diff_max"] <= tolerance
-        i_ok = m["interest_diff_max"] <= tolerance
-        l_ok = m["loss_diff_max"] <= tolerance
-        n_ok = m["min_balance_seen"] >= -tolerance
-        lines.append(
-            f"| {result['scenario']} principal allocation | {'PASS' if p_ok else 'FAIL'} | "
-            f"max abs diff = {m['principal_diff_max']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} interest allocation | {'PASS' if i_ok else 'FAIL'} | "
-            f"max abs diff = {m['interest_diff_max']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} loss allocation | {'PASS' if l_ok else 'FAIL'} | "
-            f"max abs diff = {m['loss_diff_max']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} non-negative balances | {'PASS' if n_ok else 'FAIL'} | "
-            f"min balance = {m['min_balance_seen']:.6f} |"
-        )
-    lines.append(
-        f"| Scenario monotonicity (Severe >= Mild >= Base losses and remaining senior/mezz balances) | "
-        f"{'PASS' if mono_ok else 'FAIL'} | Ordered stress impact check |"
-    )
-
-    lines.append("")
-    lines.append("## Interpretation")
-    lines.append("")
-    lines.append("- This report validates accounting identities and stress ordering under the prototype model.")
-    lines.append("- It does not validate external calibration quality or legal transaction nuances.")
-
-    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run independent RMBS validation.")
-    parser.add_argument(
-        "--out-report",
-        default="rmbs_validation_report.md",
-        help="Output markdown report path.",
-    )
     parser.add_argument(
         "--out-summary-csv",
         default="rmbs_validation_summary.csv",
@@ -386,15 +305,12 @@ def main() -> None:
     ]
 
     results = [run_scenario(params, scenario) for scenario in scenarios]
-    out_report = Path(args.out_report)
     out_summary = Path(args.out_summary_csv)
     out_monthly = Path(args.out_monthly_csv)
 
     write_summary_csv(results, out_summary)
     write_monthly_csv(results, out_monthly)
-    write_markdown_report(params, results, out_report, args.tolerance)
 
-    print(f"Wrote {out_report.resolve()}")
     print(f"Wrote {out_summary.resolve()}")
     print(f"Wrote {out_monthly.resolve()}")
 

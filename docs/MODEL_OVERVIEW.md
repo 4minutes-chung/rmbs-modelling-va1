@@ -54,7 +54,7 @@ Python v2 delinquency and trigger validator
 Excel vs Python reconciliation
         |
         v
-Local scorecard and validation artifacts
+Local validation checklist and evidence artifacts
 ```
 
 ## Core Components
@@ -65,7 +65,7 @@ Local scorecard and validation artifacts
 | v1 validation | `model/validate_cashflows.py` | Reproduces the deterministic pool and waterfall logic outside Excel. |
 | v2 validation | `model/delinquency_trigger_model.py` | Adds delinquency states and simplified trigger behavior. |
 | Reconciliation | `model/compare_excel_python.py` | Compares Excel-exported monthly rows against Python outputs. |
-| One-command run | `model/run_validation.py` | Builds workbook, runs validators, runs reconciliation when exports exist, and writes a scorecard. |
+| One-command run | `model/run_validation.py` | Builds workbook, runs validators, runs reconciliation when exports exist, and writes a plain PASS/FAIL/NOT_RUN checklist. |
 | Public calibration | `data_calibration/` | Uses public FRED and FHFA data to produce calibrated scenario assumptions. |
 
 ## Running the Model
@@ -73,14 +73,13 @@ Local scorecard and validation artifacts
 Quick check (no Excel required):
 
 ```bash
-python3 model/run_validation.py --skip-latex --run-id quick_check
+python3 model/run_validation.py --run-id quick_check
 ```
 
 Full run with public-data calibrated scenarios:
 
 ```bash
 python3 model/run_validation.py \
-  --skip-latex \
   --scenario-config data_calibration/config/scenarios_calibrated.yaml \
   --output-root data_calibration/runs \
   --run-id quick_realdata
@@ -97,7 +96,7 @@ via AppleScript to recalc each scenario and export `CompareExport`, then diffs
 against the Python v1 model):
 
 ```bash
-python3 model/run_validation.py --automate-excel --skip-latex --run-id excel_compare_check
+python3 model/run_validation.py --automate-excel --run-id excel_compare_check
 ```
 
 Same, with calibrated scenarios:
@@ -105,15 +104,15 @@ Same, with calibrated scenarios:
 ```bash
 python3 model/run_validation.py \
   --automate-excel \
-  --skip-latex \
   --scenario-config data_calibration/config/scenarios_calibrated.yaml \
   --output-root data_calibration/runs \
   --run-id excel_compare_realdata
 ```
 
 Each run writes a timestamped folder with logs, v1/v2 outputs, compare
-reports, and an `excellence_scorecard.md`/`.json`. Run folders are local
-evidence artifacts and are intentionally gitignored.
+artifacts, and a `validation_checklist.md`/`.json` — a plain PASS/FAIL/NOT_RUN
+list of independent checks, no weighted score or letter grade. Run folders are
+local evidence artifacts and are intentionally gitignored.
 
 ## Ownership Boundary
 

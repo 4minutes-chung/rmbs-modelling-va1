@@ -1,4 +1,4 @@
-# Real Data Lab
+# Data Calibration
 
 This subfolder calibrates RMBS scenarios with public data while keeping the model explainable.
 
@@ -27,7 +27,6 @@ python3 data_calibration/scripts/02_pull_fhfa.py
 python3 data_calibration/scripts/03_prepare_panel.py
 python3 data_calibration/scripts/04_calibrate_assumptions.py
 python3 model/run_validation.py \
-  --skip-latex \
   --scenario-config data_calibration/config/scenarios_calibrated.yaml \
   --output-root data_calibration/runs
 ```
@@ -37,7 +36,7 @@ python3 model/run_validation.py \
 - `config/scenarios_calibrated.yaml`
 - `data/processed/macro_panel_monthly.csv`
 - `runs/LATEST_RUN_PATH`
-- `runs/<run_id>/logs/excellence_scorecard.md`
+- `runs/<run_id>/logs/validation_checklist.md`
 
 ## Source URLs
 

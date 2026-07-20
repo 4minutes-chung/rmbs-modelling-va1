@@ -10,7 +10,7 @@ not a model for rating, investment, or regulatory use.
 - Independent Python v1 validation of cash-flow identities.
 - v2 delinquency migration and trigger mechanics.
 - Public-data scenario calibration using FRED and FHFA inputs.
-- Local sandbox runner with scorecards and isolated run outputs.
+- Local sandbox runner with a plain PASS/FAIL/NOT_RUN checklist and isolated run outputs.
 - Clear non-production limitations and data-source documentation.
 
 ## Main Gaps
@@ -23,8 +23,8 @@ not a model for rating, investment, or regulatory use.
 | Validation | Accounting identity checks and scenario monotonicity | Formal independent model validation and challenger models |
 | Reconciliation | Excel/Python compare covers the v1 deterministic engine only (`CompareExport` sheet sources from `LoanPool`/`Waterfall`) | v2 (delinquency migration + OC/DQ trigger, `PoolStates_V2`/`Waterfall_V2`) is checked for internal self-consistency on each side (`Checks_V2` in Excel, diff-tracking in `delinquency_trigger_model.py`) but is never cross-checked dollar-for-dollar between the two engines; also no automated CI gate |
 | Runtime | Local Python scripts and macOS Excel automation option | Locked environment, reproducible container, CI/CD pipeline |
-| Governance | Local scorecard and documentation | Versioned model inventory, approvals, audit archive, signoff workflow |
-| Reporting | Local reports and CSV outputs | Standardized model risk and regulatory reporting packs |
+| Governance | Local validation checklist and documentation | Versioned model inventory, approvals, audit archive, signoff workflow |
+| Reporting | Local CSV/JSON outputs and a plain PASS/FAIL/NOT_RUN checklist; no narrative report is auto-generated | Standardized model risk and regulatory reporting packs |
 
 ## How To Describe It
 
@@ -38,7 +38,7 @@ Do not describe it as a rating model, pricing model, or production credit engine
 ## Possible Extensions
 
 1. Automate Excel/Python reconciliation with `--automate-excel` and retain the
-   generated scorecard as local evidence.
+   generated checklist as local evidence.
 2. Add loan-level Freddie Mac or Fannie Mae performance data as an optional
    calibration input.
 3. Add CI tests for workbook schema, scenario monotonicity, and edge cases.

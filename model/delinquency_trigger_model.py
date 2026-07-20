@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import csv
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 
 try:
@@ -386,96 +385,8 @@ def monotonicity_ok(results: list[dict]) -> bool:
     )
 
 
-def write_report(
-    params: ModelParams,
-    results: list[dict],
-    report_path: Path,
-    tolerance: float,
-    trigger_loss_threshold: float,
-    trigger_dq_threshold: float,
-) -> None:
-    mono_ok = monotonicity_ok(results)
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    lines: list[str] = []
-    lines.append("# RMBS v2 Validation Report")
-    lines.append("")
-    lines.append(f"Generated: {now}")
-    lines.append("")
-    lines.append("## Configuration")
-    lines.append("")
-    lines.append(f"- Initial pool balance: {params.initial_pool_balance:,.2f}")
-    lines.append(f"- Initial delinquency seeding: 30DPD={params.initial_dq30_share:.2%}, 60DPD={params.initial_dq60_share:.2%}")
-    lines.append(f"- Trigger loss threshold: {trigger_loss_threshold:.2%}")
-    lines.append(f"- Trigger delinquency threshold: {trigger_dq_threshold:.2%}")
-    lines.append(f"- Validation tolerance: {tolerance}")
-    lines.append("")
-    lines.append("## Scenario Summary")
-    lines.append("")
-    lines.append("| Scenario | Cum Loss | Max DQ Ratio (of initial) | Trigger Month | Final A | Final B | WAL A (yrs) |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|")
-    for result in results:
-        m = result["metrics"]
-        trig = m["first_trigger_month"] if m["first_trigger_month"] != -1 else "Not Triggered"
-        lines.append(
-            f"| {result['scenario']} | {m['cum_loss']:,.2f} | {m['max_dq_ratio']:.2%} | {trig} | "
-            f"{m['final_a_balance']:,.2f} | {m['final_b_balance']:,.2f} | {m['wal_a_years']:.2f} |"
-        )
-
-    lines.append("")
-    lines.append("## Integrity Checks")
-    lines.append("")
-    lines.append("| Check | Status | Detail |")
-    lines.append("|---|---|---|")
-    for result in results:
-        m = result["metrics"]
-        lines.append(
-            f"| {result['scenario']} principal allocation | "
-            f"{'PASS' if m['principal_diff_max'] <= tolerance else 'FAIL'} | "
-            f"max abs diff = {m['principal_diff_max']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} interest allocation | "
-            f"{'PASS' if m['interest_diff_max'] <= tolerance else 'FAIL'} | "
-            f"max abs diff = {m['interest_diff_max']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} loss allocation | "
-            f"{'PASS' if m['loss_diff_max'] <= tolerance else 'FAIL'} | "
-            f"max abs diff = {m['loss_diff_max']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} pool roll-forward | "
-            f"{'PASS' if m['pool_roll_diff_max'] <= tolerance else 'FAIL'} | "
-            f"max abs diff = {m['pool_roll_diff_max']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} non-negative balances | "
-            f"{'PASS' if m['min_balance_seen'] >= -tolerance else 'FAIL'} | "
-            f"min balance = {m['min_balance_seen']:.6f} |"
-        )
-        lines.append(
-            f"| {result['scenario']} residual buckets tracked | PASS | "
-            f"max unallocated principal={m['max_unallocated_principal']:.2f}, "
-            f"max unallocated loss={m['max_unallocated_loss']:.2f} |"
-        )
-    lines.append(
-        f"| Stress monotonicity (loss + delinquency) | {'PASS' if mono_ok else 'FAIL'} | "
-        "Severe >= Mild >= Base |"
-    )
-
-    lines.append("")
-    lines.append("## Interpretation")
-    lines.append("")
-    lines.append("- v2 adds delinquency migration and trigger-based cashflow behavior to improve realism.")
-    lines.append("- This remains a prototype model and is not calibrated to production-quality performance data.")
-
-    report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run RMBS v2 engine (delinquency + trigger).")
-    parser.add_argument("--out-report", default="rmbs_v2_validation_report.md")
     parser.add_argument("--out-summary-csv", default="rmbs_v2_validation_summary.csv")
     parser.add_argument("--out-monthly-csv", default="rmbs_v2_validation_monthly.csv")
     parser.add_argument("--tolerance", type=float, default=0.01)
@@ -514,22 +425,12 @@ def main() -> None:
         for scenario in scenarios
     ]
 
-    out_report = Path(args.out_report)
     out_summary = Path(args.out_summary_csv)
     out_monthly = Path(args.out_monthly_csv)
 
     write_summary_csv(results, out_summary)
     write_monthly_csv(results, out_monthly)
-    write_report(
-        params,
-        results,
-        out_report,
-        args.tolerance,
-        args.trigger_loss_threshold,
-        args.trigger_dq_threshold,
-    )
 
-    print(f"Wrote {out_report.resolve()}")
     print(f"Wrote {out_summary.resolve()}")
     print(f"Wrote {out_monthly.resolve()}")
 

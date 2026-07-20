@@ -22,11 +22,14 @@ diagram, component map, and full run commands.
 ## Status
 
 - Unit tests: 3/3 passing.
-- Excel/Python reconciliation: full run scores 100/100 (`Excellence` grade,
-  no core blockers) — all cash, loss, and delinquency identities close within
-  tolerance across Base/Mild/Severe scenarios.
+- Excel/Python reconciliation: the v1 deterministic engine is verified two
+  independent ways (Excel formulas vs. a separately-written Python engine),
+  agreeing to within 1e-6 across Base/Mild/Severe (measured max diff
+  9.4e-7 on 2026-07-19, from floating-point accumulation over 360 months,
+  not a logic error). v2 (delinquency + trigger) is internally self-consistent
+  on each side but not cross-checked against Excel — see Scope below.
 - A sample generated workbook is checked in at
-  [outputs/rmbs_model_20260615.xlsx](outputs/rmbs_model_20260615.xlsx) so the
+  [outputs/rmbs_model_20260719.xlsx](outputs/rmbs_model_20260719.xlsx) so the
   output can be inspected without running anything.
 
 ## Repository Layout
@@ -43,5 +46,11 @@ evidence and are gitignored.
 
 ## Scope
 
-This is a transparent modeling exercise, not an institutional model. Gaps are
-documented in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+- **Proven:** v1's cash-flow and waterfall math, checked two independent
+  ways (Excel vs. a separately-written Python engine), to within 1e-6.
+- **Not proven the same way:** v2's delinquency and trigger logic — internally
+  consistent on each side, not cross-checked against Excel.
+- **Not attempted:** loan-level data, legal/trust structure, regulatory
+  capital, anything beyond one representative cohort.
+
+Full list in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

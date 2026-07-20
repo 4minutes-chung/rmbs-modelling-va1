@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from datetime import datetime
+import json
 from pathlib import Path
 
 
@@ -137,63 +137,21 @@ def write_diff_csv(path: Path, diff_rows: list[dict]) -> None:
             writer.writerow(row)
 
 
-def write_report(
-    path: Path,
-    comparison: dict,
-    scenario: str,
-    excel_csv: Path,
-    python_csv: Path,
-    tolerance: float,
-    diff_csv: Path,
-) -> None:
-    lines: list[str] = []
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    lines.append("# Excel vs Python Comparison Report")
-    lines.append("")
-    lines.append(f"Generated: {now}")
-    lines.append("")
-    lines.append("## Run Inputs")
-    lines.append("")
-    lines.append(f"- Scenario: {scenario}")
-    lines.append(f"- Excel CSV: `{excel_csv}`")
-    lines.append(f"- Python CSV: `{python_csv}`")
-    lines.append(f"- Diff CSV: `{diff_csv}`")
-    lines.append(f"- Tolerance: {tolerance}")
-    lines.append("")
-    lines.append("## Coverage")
-    lines.append("")
-    lines.append(f"- Excel months: {comparison['excel_month_count']}")
-    lines.append(f"- Python months: {comparison['python_month_count']}")
-    lines.append(f"- Common months compared: {comparison['common_month_count']}")
-    lines.append(f"- Month coverage status: {'PASS' if comparison['month_coverage_ok'] else 'FAIL'}")
-    if comparison["missing_in_python"]:
-        lines.append(f"- Missing in Python: {comparison['missing_in_python']}")
-    if comparison["missing_in_excel"]:
-        lines.append(f"- Missing in Excel: {comparison['missing_in_excel']}")
-    lines.append("")
-    lines.append("## Field-Level Results")
-    lines.append("")
-    lines.append("| Field | Max Abs Diff | Status |")
-    lines.append("|---|---:|---|")
-    for field in NUMERIC_FIELDS:
-        lines.append(
-            f"| {field} | {comparison['field_max_abs_diff'][field]:.10f} | {comparison['field_status'][field]} |"
-        )
-
-    lines.append("")
-    lines.append("## Largest Differences (Top 10)")
-    lines.append("")
-    lines.append("| Month | Field | Excel | Python | Abs Diff | Status |")
-    lines.append("|---:|---|---:|---:|---:|---|")
-    for row in comparison["worst_rows"]:
-        lines.append(
-            f"| {row['month']} | {row['field']} | {row['excel_value']:.10f} | "
-            f"{row['python_value']:.10f} | {row['abs_diff']:.10f} | {row['status']} |"
-        )
-
-    lines.append("")
-    lines.append(f"## Overall Status: {'PASS' if comparison['overall_ok'] else 'FAIL'}")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+def write_status_json(path: Path, comparison: dict, scenario: str, tolerance: float) -> None:
+    status = {
+        "scenario": scenario,
+        "tolerance": tolerance,
+        "month_coverage_ok": comparison["month_coverage_ok"],
+        "excel_month_count": comparison["excel_month_count"],
+        "python_month_count": comparison["python_month_count"],
+        "common_month_count": comparison["common_month_count"],
+        "missing_in_python": comparison["missing_in_python"],
+        "missing_in_excel": comparison["missing_in_excel"],
+        "field_max_abs_diff": comparison["field_max_abs_diff"],
+        "field_status": comparison["field_status"],
+        "overall_ok": comparison["overall_ok"],
+    }
+    path.write_text(json.dumps(status, indent=2), encoding="utf-8")
 
 
 def main() -> None:
@@ -220,9 +178,9 @@ def main() -> None:
         help="Absolute tolerance threshold.",
     )
     parser.add_argument(
-        "--out-report",
-        default="excel_python_comparison_report.md",
-        help="Output markdown report path.",
+        "--out-status-json",
+        default="excel_python_status.json",
+        help="Output status JSON path (coverage + per-field max diffs).",
     )
     parser.add_argument(
         "--out-diff-csv",
@@ -233,7 +191,7 @@ def main() -> None:
 
     excel_csv = Path(args.excel_csv)
     python_csv = Path(args.python_csv)
-    report_path = Path(args.out_report)
+    status_path = Path(args.out_status_json)
     diff_path = Path(args.out_diff_csv)
 
     excel_rows = load_rows(excel_csv, fallback_scenario=args.scenario if args.scenario else None)
@@ -246,17 +204,9 @@ def main() -> None:
 
     comparison = compare_rows(excel_rows, python_rows, args.tolerance)
     write_diff_csv(diff_path, comparison["diff_rows"])
-    write_report(
-        report_path,
-        comparison,
-        inferred_scenario,
-        excel_csv,
-        python_csv,
-        args.tolerance,
-        diff_path,
-    )
+    write_status_json(status_path, comparison, inferred_scenario, args.tolerance)
 
-    print(f"Wrote {report_path.resolve()}")
+    print(f"Wrote {status_path.resolve()}")
     print(f"Wrote {diff_path.resolve()}")
     print(f"Overall status: {'PASS' if comparison['overall_ok'] else 'FAIL'}")
 
