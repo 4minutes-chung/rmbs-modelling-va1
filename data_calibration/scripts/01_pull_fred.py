@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,6 +13,8 @@ SERIES = {
     "UNRATE": "unemployment_rate_monthly",
 }
 
+OUT_DIR = Path(__file__).resolve().parents[1] / "data/raw/fred"
+
 
 def download(url: str, out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -23,15 +24,7 @@ def download(url: str, out_path: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Pull FRED CSV series to raw data folder.")
-    parser.add_argument(
-        "--out-dir",
-        default=str(Path(__file__).resolve().parents[1] / "data/raw/fred"),
-        help="Output directory for raw FRED CSV files.",
-    )
-    args = parser.parse_args()
-
-    out_dir = Path(args.out_dir).expanduser().resolve()
+    out_dir = OUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
 
     pulled_at = datetime.now(timezone.utc).isoformat()

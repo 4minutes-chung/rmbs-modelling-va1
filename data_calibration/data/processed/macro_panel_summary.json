@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-02-16T06:21:18.863903+00:00",
-  "rows": 406,
+  "generated_at_utc": "2026-07-20T19:16:36.999548+00:00",
+  "rows": 411,
   "start_date": "1992-01-01",
-  "end_date": "2025-11-01",
+  "end_date": "2026-04-01",
   "inputs": {
-    "mortgage_rate_csv": "data_calibration/data/raw/fred/MORTGAGE30US.csv",
-    "unemployment_rate_csv": "data_calibration/data/raw/fred/UNRATE.csv",
-    "fhfa_hpi_csv": "data_calibration/data/raw/fhfa/hpi_master.csv"
+    "mortgage_rate_csv": "/Users/stevenchung/Desktop/P12B_File/Ongoing/RMBS_Modelling/data_calibration/data/raw/fred/MORTGAGE30US.csv",
+    "unemployment_rate_csv": "/Users/stevenchung/Desktop/P12B_File/Ongoing/RMBS_Modelling/data_calibration/data/raw/fred/UNRATE.csv",
+    "fhfa_hpi_csv": "/Users/stevenchung/Desktop/P12B_File/Ongoing/RMBS_Modelling/data_calibration/data/raw/fhfa/hpi_master.csv"
   },
-  "output_csv": "data_calibration/data/processed/macro_panel_monthly.csv"
+  "output_csv": "/Users/stevenchung/Desktop/P12B_File/Ongoing/RMBS_Modelling/data_calibration/data/processed/macro_panel_monthly.csv"
 }

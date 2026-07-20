@@ -3,12 +3,17 @@
 
 from __future__ import annotations
 
-import argparse
 import csv
 from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+PANEL_CSV = ROOT / "data/processed/macro_panel_monthly.csv"
+RULES_YAML = ROOT / "config/calibration_rules.yaml"
+TEMPLATE_YAML = ROOT / "config/scenario_template.yaml"
+OUT_YAML = ROOT / "config/scenarios_calibrated.yaml"
 
 
 def percentile(values: list[float], p: float) -> float:
@@ -55,34 +60,10 @@ def enforce_monotonic(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Calibrate scenario assumptions from macro panel.")
-    default_root = Path(__file__).resolve().parents[1]
-    parser.add_argument(
-        "--panel-csv",
-        default=str(default_root / "data/processed/macro_panel_monthly.csv"),
-        help="Prepared macro panel CSV path.",
-    )
-    parser.add_argument(
-        "--rules-yaml",
-        default=str(default_root / "config/calibration_rules.yaml"),
-        help="Calibration rules YAML path.",
-    )
-    parser.add_argument(
-        "--template-yaml",
-        default=str(default_root / "config/scenario_template.yaml"),
-        help="Scenario template YAML path.",
-    )
-    parser.add_argument(
-        "--out-yaml",
-        default=str(default_root / "config/scenarios_calibrated.yaml"),
-        help="Output scenario config YAML path.",
-    )
-    args = parser.parse_args()
-
-    panel_csv = Path(args.panel_csv).expanduser().resolve()
-    rules_yaml = Path(args.rules_yaml).expanduser().resolve()
-    template_yaml = Path(args.template_yaml).expanduser().resolve()
-    out_yaml = Path(args.out_yaml).expanduser().resolve()
+    panel_csv = PANEL_CSV
+    rules_yaml = RULES_YAML
+    template_yaml = TEMPLATE_YAML
+    out_yaml = OUT_YAML
 
     with rules_yaml.open(encoding="utf-8") as f:
         rules = yaml.safe_load(f)

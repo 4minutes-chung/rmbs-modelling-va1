@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
-import argparse
 import csv
 import json
 from collections import defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FRED_DIR = ROOT / "data/raw/fred"
+FHFA_CSV = ROOT / "data/raw/fhfa/hpi_master.csv"
+OUT_CSV = ROOT / "data/processed/macro_panel_monthly.csv"
 
 
 def parse_iso_date(value: str) -> date:
@@ -78,28 +82,9 @@ def load_fhfa_us_monthly_hpi(path: Path) -> dict[date, float]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Prepare monthly macro panel from raw FRED/FHFA files.")
-    default_root = Path(__file__).resolve().parents[1]
-    parser.add_argument(
-        "--fred-dir",
-        default=str(default_root / "data/raw/fred"),
-        help="Directory with MORTGAGE30US.csv and UNRATE.csv",
-    )
-    parser.add_argument(
-        "--fhfa-csv",
-        default=str(default_root / "data/raw/fhfa/hpi_master.csv"),
-        help="FHFA hpi_master.csv path",
-    )
-    parser.add_argument(
-        "--out-csv",
-        default=str(default_root / "data/processed/macro_panel_monthly.csv"),
-        help="Output monthly panel CSV path",
-    )
-    args = parser.parse_args()
-
-    fred_dir = Path(args.fred_dir).expanduser().resolve()
-    fhfa_csv = Path(args.fhfa_csv).expanduser().resolve()
-    out_csv = Path(args.out_csv).expanduser().resolve()
+    fred_dir = FRED_DIR
+    fhfa_csv = FHFA_CSV
+    out_csv = OUT_CSV
 
     mortgage = load_fred_series_monthly(fred_dir / "MORTGAGE30US.csv")
     unrate = load_fred_series_monthly(fred_dir / "UNRATE.csv")

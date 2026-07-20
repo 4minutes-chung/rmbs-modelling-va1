@@ -15,7 +15,7 @@ private_notes/
 ~$*.xlsx
 *.xlsx
 !outputs/
-!outputs/rmbs_model_20260719.xlsx
+!outputs/rmbs_model_20260720.xlsx
 compare_export_*.csv
 excel_python_comparison_report.md
 excel_python_diffs.csv
@@ -27,3 +27,5 @@ excel_python_diffs.csv
 *.nav
 *.snm
 *.toc
+
+reference/

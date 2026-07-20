@@ -1,6 +1,6 @@
 meta:
-  as_of_date: '2025-11-01'
-  generated_at_utc: '2026-02-16T06:21:18.911668+00:00'
+  as_of_date: '2026-04-01'
+  generated_at_utc: '2026-07-20T19:16:37.044282+00:00'
   calibration_version: 0.1.0
   data_sources:
     fred_mortgage_rate: https://fred.stlouisfed.org/series/MORTGAGE30US
@@ -13,13 +13,13 @@ v1_scenarios:
   cdr_annual: 0.015
   severity: 0.25
 - name: Mild_Stress
-  cpr_annual: 0.068951
-  cdr_annual: 0.023331
-  severity: 0.262273
+  cpr_annual: 0.067395
+  cdr_annual: 0.023819
+  severity: 0.26335
 - name: Severe_Stress
-  cpr_annual: 0.050792
-  cdr_annual: 0.03454
-  severity: 0.28021
+  cpr_annual: 0.051158
+  cdr_annual: 0.034308
+  severity: 0.279834
 v2_scenarios:
 - name: Base
   cpr_annual: 0.08
@@ -30,18 +30,18 @@ v2_scenarios:
   roll_30_to_60_monthly: 0.2
   cure_60_monthly: 0.12
 - name: Mild_Stress
-  cpr_annual: 0.068951
-  severity: 0.262273
-  roll_to_30_annual: 0.058022
-  default_from_60_annual: 0.123771
-  cure_30_monthly: 0.306405
-  roll_30_to_60_monthly: 0.230296
-  cure_60_monthly: 0.084929
+  cpr_annual: 0.067395
+  severity: 0.26335
+  roll_to_30_annual: 0.059423
+  default_from_60_annual: 0.125496
+  cure_30_monthly: 0.302895
+  roll_30_to_60_monthly: 0.232773
+  cure_60_monthly: 0.082122
 - name: Severe_Stress
-  cpr_annual: 0.050792
-  severity: 0.28021
-  roll_to_30_annual: 0.083962
-  default_from_60_annual: 0.157713
-  cure_30_monthly: 0.245531
-  roll_30_to_60_monthly: 0.274172
-  cure_60_monthly: 0.0357
+  cpr_annual: 0.051158
+  severity: 0.279834
+  roll_to_30_annual: 0.083398
+  default_from_60_annual: 0.156961
+  cure_30_monthly: 0.246689
+  roll_30_to_60_monthly: 0.273232
+  cure_60_monthly: 0.03666

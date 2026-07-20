@@ -25,11 +25,15 @@ diagram, component map, and full run commands.
 - Excel/Python reconciliation: the v1 deterministic engine is verified two
   independent ways (Excel formulas vs. a separately-written Python engine),
   agreeing to within 1e-6 across Base/Mild/Severe (measured max diff
-  9.4e-7 on 2026-07-19, from floating-point accumulation over 360 months,
+  8.6e-7 on 2026-07-20, from floating-point accumulation over 360 months,
   not a logic error). v2 (delinquency + trigger) is internally self-consistent
   on each side but not cross-checked against Excel — see Scope below.
+- Stress scenarios are calibrated from FRED/FHFA data as of 2026-07-20 (see
+  [docs/DATA_CALIBRATION.md](docs/DATA_CALIBRATION.md)) — the macro stress
+  levels are real, the sensitivity of CPR/CDR/severity to that stress is
+  still a hand-set assumption.
 - A sample generated workbook is checked in at
-  [outputs/rmbs_model_20260719.xlsx](outputs/rmbs_model_20260719.xlsx) so the
+  [outputs/rmbs_model_20260720.xlsx](outputs/rmbs_model_20260720.xlsx) so the
   output can be inspected without running anything.
 
 ## Repository Layout
