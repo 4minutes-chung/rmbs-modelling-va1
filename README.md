@@ -30,11 +30,11 @@ Reconciliation and calibration detail are in
 
 ## Repository Layout
 
-- `model/` — workbook builder, v1/v2 validators, Excel/Python reconciliation,
+- `model/`: workbook builder, v1/v2 validators, Excel/Python reconciliation,
   one-command runner.
-- `data_calibration/` — public-data (FRED/FHFA) pull and scenario calibration.
-- `docs/` — `WRITE_UP.tex`.
-- `outputs/` — sample workbook.
+- `data_calibration/`: public-data (FRED/FHFA) pull and scenario calibration.
+- `docs/`: `WRITE_UP.tex`.
+- `outputs/`: sample workbook.
 
 Generated run folders (`.sandbox_runs/`, `data_calibration/runs/`) are local
 evidence and are gitignored.

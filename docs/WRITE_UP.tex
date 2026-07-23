@@ -14,9 +14,9 @@
   loss/.style={-{Latex[length=2mm]}, dotted, thick}
 }
 
-\title{RMBS Write-Up}
+\title{RMBS Model Notes}
 \author{Steven Chung}
-\date{20 July 2026}
+\date{23 July 2026}
 
 \begin{document}
 
@@ -58,10 +58,11 @@ principal protect Class A first, loss hits Equity first.
 \draw[principal] (b.east) -- (eq.west);
 
 \draw[loss] (loss.south) to[bend left=10] (eq.north);
-\draw[loss] (eq.south) to[bend left=40] (b.south);
-\draw[loss] (b.south) to[bend left=40] (a.south);
+\draw[loss] (eq.south) to[out=250, in=290, looseness=1.8] (b.south);
+\draw[loss] (b.south) to[out=250, in=290, looseness=1.8] (a.south);
 \end{tikzpicture}
 
+\vspace{0.4cm}
 \small
 \tikz{\draw[principal] (0,0) -- (0.6,0);} principal (sequential A $\to$ B $\to$ Equity) \quad
 \tikz{\draw[interest] (0,0) -- (0.6,0);} interest priority (A $\to$ B $\to$ Equity residual) \quad
@@ -179,12 +180,12 @@ One-command run & \texttt{run\_validation.py} & Builds, validates, reconciles, w
 \end{tabular}
 \end{center}
 
-v1's cash-flow and waterfall math is built twice --- once in Excel, once in
-a separately-written Python engine --- and the two are reconciled row by
+v1's cash-flow and waterfall math is built twice, once in Excel and once in
+a separately-written Python engine, and the two are reconciled row by
 row, agreeing to within $10^{-6}$. v2's delinquency and trigger logic is
 also built twice (\texttt{Scenarios\_V2}/\texttt{PoolStates\_V2}/
 \texttt{Waterfall\_V2}/\texttt{Checks\_V2} in Excel, plus the Python
-module), but the two sides are never reconciled against each other --- each
+module), but the two sides are never reconciled against each other. Each
 only passes its own internal accounting checks.
 
 \section{Limitations}
@@ -199,7 +200,7 @@ Collateral data & Representative pool, public macro/HPI calibration & Loan-level
 Deal structure & Simplified tranche waterfall & Deal-document covenant parsing, transaction-specific waterfalls \\
 Calibration & Rule-based public-data stress calibration & Back-tested transition/default/prepayment models \\
 Validation & Accounting identities, scenario monotonicity & Formal independent model validation, challenger models \\
-Reconciliation & v1 Excel/Python compare only & v2 never cross-checked dollar-for-dollar between engines; no CI gate \\
+Reconciliation & v1 Excel/Python compare only & v2 never cross-checked dollar-for-dollar between engines \\
 Governance & Local validation checklist and docs & Versioned model inventory, approvals, audit archive \\
 \bottomrule
 \end{tabular}
