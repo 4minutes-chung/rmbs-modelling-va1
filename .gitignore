@@ -27,5 +27,9 @@ excel_python_diffs.csv
 *.nav
 *.snm
 *.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+docs/build/
 
 reference/

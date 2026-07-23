@@ -5,7 +5,9 @@
 \usepackage{array}
 \usepackage{amsmath}
 \usepackage{tikz}
+\usepackage{titlesec}
 \usetikzlibrary{arrows.meta, positioning}
+\titlespacing*{\section}{0pt}{1.4ex plus 1ex minus .2ex}{0.7ex plus .2ex}
 \tikzset{
   principal/.style={-{Latex[length=2mm]}, thick},
   interest/.style={-{Latex[length=2mm]}, dashed},
@@ -47,17 +49,17 @@ principal protect Class A first, loss hits Equity first.
 \draw[principal] (pool) -- (prin);
 \draw[principal] (pool) -- (loss);
 
-\draw[interest] (int) to[bend right=8] (a);
-\draw[interest] (int) to[bend right=20] (b);
-\draw[interest] (int) to[bend right=32] (eq);
+\draw[interest] (int.south) -- ++(0,-0.4) -| (a.north);
+\draw[interest] (int.south) -- ++(0,-0.8) -| (b.north);
+\draw[interest] (int.south) -- ++(0,-1.2) -| (eq.north);
 
-\draw[principal] (prin) -- (a);
-\draw[principal] (a) -- (b);
-\draw[principal] (b) -- (eq);
+\draw[principal] (prin.south) -- (a.north);
+\draw[principal] (a.east) -- (b.west);
+\draw[principal] (b.east) -- (eq.west);
 
-\draw[loss] (loss) to[bend left=8] (eq);
-\draw[loss] (eq) to[bend left=35] (b);
-\draw[loss] (b) to[bend left=35] (a);
+\draw[loss] (loss.south) to[bend left=10] (eq.north);
+\draw[loss] (eq.south) to[bend left=40] (b.south);
+\draw[loss] (b.south) to[bend left=40] (a.south);
 \end{tikzpicture}
 
 \small
@@ -178,10 +180,12 @@ One-command run & \texttt{run\_validation.py} & Builds, validates, reconciles, w
 \end{center}
 
 v1's cash-flow and waterfall math is built twice --- once in Excel, once in
-a separately-written Python engine --- and the two agree to within
-$10^{-6}$. v2's delinquency and trigger logic exists only in Python: it
-passes its own accounting checks (cash conservation, no negative balances)
-but has no independent second build to compare against.
+a separately-written Python engine --- and the two are reconciled row by
+row, agreeing to within $10^{-6}$. v2's delinquency and trigger logic is
+also built twice (\texttt{Scenarios\_V2}/\texttt{PoolStates\_V2}/
+\texttt{Waterfall\_V2}/\texttt{Checks\_V2} in Excel, plus the Python
+module), but the two sides are never reconciled against each other --- each
+only passes its own internal accounting checks.
 
 \section{Limitations}
 
