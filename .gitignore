@@ -14,8 +14,8 @@ private_notes/
 # Excel temp/output artifacts
 ~$*.xlsx
 *.xlsx
-!outputs/
-!outputs/rmbs_model_20260720.xlsx
+
+rmbs_model_20260720.xlsx
 compare_export_*.csv
 excel_python_comparison_report.md
 excel_python_diffs.csv
