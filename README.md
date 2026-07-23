@@ -9,10 +9,10 @@ This prototype aim to study and analyze how the mechanics by showing the waterfa
 
 - Runs an independent Python v1 model (deterministic cash flows) and a v2
   model (delinquency states + OC/DQ trigger switching pro-rata to sequential).
-- Change pool or scenario parameters in Python and regenerate the full Excel
+- Simply changing pool or scenario parameters in Python can then regenerate the full Excel
   workbook (inputs, pool cash flows, tranche waterfall, integrity checks,
   compare-export sheet) automatically, no manual Excel building.
-- Calibrates stress scenarios from public FRED (mortgage rate, unemployment)
+- Calibrates certain stress scenarios/parameters from public FRED (mortgage rate, unemployment)
   and FHFA (HPI) data.
 - Compares the Excel workbook with the Python modelling implementations; Validation summary of waterfall procedual with pass/fail checks.
 
