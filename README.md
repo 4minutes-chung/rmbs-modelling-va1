@@ -1,46 +1,31 @@
-# RMBS Cash-Flow Prototype
+# RMBS Cash-Flow Modelling Prototype
 
 A residential mortgage-backed securities (RMBS) cash-flow model: pool cash
-flows, a tranche waterfall, stress scenarios, and an independent Python
-reconciliation of the Excel workbook. A one-cohort prototype for showing how
-the mechanics work.
+flows, a tranche waterfall, and stress scenarios. Model exists in both Python
+codespace and Excel workbook, with comparision across to validate.
+This prototype aim to study and analyze how the mechanics by showing the waterfall process visually.
 
 ## What It Does
 
-- Builds an Excel workbook: inputs, pool cash flows, tranche waterfall,
-  integrity checks, and a compare-export sheet.
 - Runs an independent Python v1 model (deterministic cash flows) and a v2
   model (delinquency states + OC/DQ trigger switching pro-rata to sequential).
+- Change pool or scenario parameters in Python and regenerate the full Excel
+  workbook (inputs, pool cash flows, tranche waterfall, integrity checks,
+  compare-export sheet) automatically, no manual Excel building.
 - Calibrates stress scenarios from public FRED (mortgage rate, unemployment)
   and FHFA (HPI) data.
-- Reconciles the Excel workbook against the Python models and produces a
-  scored validation run.
+- Compares the Excel workbook with the Python modelling implementations; Validation summary of waterfall procedual with pass/fail checks.
 
-See [docs/WRITE_UP.tex](docs/WRITE_UP.tex) for the deal-structure diagram,
+## Model Output
+
+- [RMBS_write_up.pdf](RMBS_write_up.pdf) for the deal-structure diagram,
 assumptions, calibration methodology, and limitations.
 
-## Status
+- [rmbs_model_20260720.xlsx](rmbs_model_20260720.xlsx): the generated Excel workbook, checked in as the output, 
+inputs, pool cash flows, waterfall, and validation checks.
 
-Reconciliation and calibration detail are in
-[docs/WRITE_UP.tex](docs/WRITE_UP.tex) (Sections 4-5).
+- `model/`: workbook builder, v1/v2 validators, Excel/Python reconciliation, one-command runner.
 
-- A sample generated workbook is checked in at
-  [outputs/rmbs_model_20260720.xlsx](outputs/rmbs_model_20260720.xlsx) so the
-  output can be inspected without running anything.
-
-## Repository Layout
-
-- `model/`: workbook builder, v1/v2 validators, Excel/Python reconciliation,
-  one-command runner.
 - `data_calibration/`: public-data (FRED/FHFA) pull and scenario calibration.
-- `docs/`: `WRITE_UP.tex`.
-- `outputs/`: sample workbook.
 
-Generated run folders (`.sandbox_runs/`, `data_calibration/runs/`) are local
-evidence and are gitignored.
-
-## Scope
-
-One representative cohort: no loan-level data, legal/trust structure, or
-regulatory capital. Full reconciliation and limitations detail in
-[docs/WRITE_UP.tex](docs/WRITE_UP.tex).
+Engine-generated run folders (`.sandbox_runs/`, `data_calibration/runs/`) document local run progress and are gitignored.

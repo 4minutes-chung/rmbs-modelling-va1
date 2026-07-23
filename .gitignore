@@ -33,3 +33,6 @@ excel_python_diffs.csv
 docs/build/
 
 reference/
+
+.claude
+.vscode
