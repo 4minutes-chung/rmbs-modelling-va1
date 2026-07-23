@@ -11,11 +11,6 @@ __pycache__/
 data_calibration/runs/
 private_notes/
 
-# Excel temp/output artifacts
-~$*.xlsx
-*.xlsx
-
-
 # LaTeX build byproducts
 *.aux
 *.log
